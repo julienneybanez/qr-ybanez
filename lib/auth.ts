@@ -1,3 +1,5 @@
+import { clearAttendanceCaches } from './attendance';
+import { clearEventCaches } from './events';
 import {
   useSyncExternalStore,
 } from 'react';
@@ -88,6 +90,8 @@ export function setAuth(
       nextUserId
   ) {
     clearProfileCache();
+    clearAttendanceCaches();
+    clearEventCaches();
   }
 
   authState = {
@@ -175,6 +179,7 @@ export async function signUp(
 
                 student_id:
                   profile.student_id,
+                privacy_acknowledged: true,
               },
             }
           : undefined,

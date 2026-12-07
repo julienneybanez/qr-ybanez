@@ -1,3 +1,4 @@
+import { getScanContext } from './presense';
 import { getEventDisplayStatus } from './events';
 import { parseQRPayload } from './qr';
 import { supabase } from './supabase';
@@ -10,6 +11,7 @@ export type AttendanceRecord = {
   eventUuid: string;
   eventTitle: string;
   scannedAt: string;
+  completedAt?: string | null;
   status: AttendanceStatus;
 };
 
@@ -23,6 +25,9 @@ export type RegisterResult = {
   recordedAt?: string;
   lateAfterMinutes?: number;
   studentNumber?: string | null;
+  checkpoint?: string;
+  completed?: number;
+  required?: number;
 };
 
 export type EventAttendee = {
@@ -90,14 +95,17 @@ export async function registerAttendance(rawPayload: string, studentId: string):
   }
 
   // Database checks the temporary token and all attendance permissions.
-  const { data, error } = await supabase.rpc('verify_qr_check_in', {
-    p_event_code: parsed.payload.event,
-    p_token: parsed.payload.token,
+  let context;
+  try { context = await getScanContext(parsed.payload.event); }
+  catch (error) { return {success:false,message:error instanceof Error?error.message:'Could not verify device or location.'}; }
+  const { data, error } = await supabase.rpc('verify_presense_check_in', {
+    p_event_code: parsed.payload.event, p_token: parsed.payload.token, ...context,
   });
   if (error) return { success: false, message: error.message ?? 'QR verification failed.' };
 
   const result = data as {
-    outcome?: 'recorded' | 'already_checked_in';
+    outcome?: 'recorded' | 'already_checked_in' | 'rejected';
+    message?: string; checkpoint?: string; completed?: number; required?: number;
     event_title: string;
     event_code: string;
     status: AttendanceStatus;
@@ -105,6 +113,7 @@ export async function registerAttendance(rawPayload: string, studentId: string):
     late_after_minutes: number;
     school_student_id: string | null;
   };
+  if(result.outcome==='rejected')return {success:false,message:result.message??'Check-in could not be verified.'};
   const alreadyCheckedIn = result.outcome === 'already_checked_in';
 
   if (!alreadyCheckedIn) {
@@ -126,6 +135,7 @@ export async function registerAttendance(rawPayload: string, studentId: string):
     recordedAt: result.scanned_at,
     lateAfterMinutes: result.late_after_minutes,
     studentNumber: result.school_student_id,
+    checkpoint:result.checkpoint, completed:result.completed, required:result.required,
   };
 }
 
@@ -134,7 +144,7 @@ export async function getAttendanceHistory(
 ): Promise<AttendanceRecord[]> {
   const { data, error } = await supabase
     .from('attendance')
-    .select('id, scanned_at, status, events ( id, event_code, title )')
+    .select('id, scanned_at, completed_at, status, events ( id, event_code, title )')
     .eq('student_id', studentId)
     .order('scanned_at', { ascending: false });
 
@@ -148,6 +158,7 @@ export async function getAttendanceHistory(
     eventUuid: row.events?.id ?? '',
     eventTitle: row.events?.title ?? '',
     scannedAt: row.scanned_at,
+    completedAt: row.completed_at,
     status: (row.status ?? 'present') as AttendanceStatus,
   }));
 

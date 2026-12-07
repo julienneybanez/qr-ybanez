@@ -1,3 +1,5 @@
+> **Legacy reference:** Presense uses the upgraded workflow in [HACKATHON.md](../HACKATHON.md). Do not apply legacy migrations over the Presense migration.
+
 # Secure Attendance — Setup and Acceptance Tests
 
 This batch adds rotating QR, Student correction requests, and Teacher/Admin manual check-in.

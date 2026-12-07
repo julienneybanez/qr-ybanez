@@ -1,4 +1,6 @@
-# QR-Ybanez — Digital School Event Passport
+> **Legacy reference:** Presense uses the upgraded workflow in [HACKATHON.md](../HACKATHON.md). Do not apply legacy migrations over the Presense migration.
+
+# Presense — Digital School Event Passport (legacy reference)
 
 ## Scope
 

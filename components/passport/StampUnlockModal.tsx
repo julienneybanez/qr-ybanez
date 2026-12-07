@@ -53,16 +53,16 @@ export default function StampUnlockModal({ stamp, onClose, onViewPassport }: Pro
 }
 const styles = StyleSheet.create({
   overlay: { flex: 1, backgroundColor: 'rgba(8,18,42,.74)', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 22 },
-  dialog: { backgroundColor: '#FFFFFF', borderRadius: 24, paddingHorizontal: 22, paddingVertical: 18, alignItems: 'stretch', width: '100%', maxWidth: 390, maxHeight: '90%' },
+  dialog: { backgroundColor: '#FFFFFF', borderRadius: 12, paddingHorizontal: 22, paddingVertical: 18, alignItems: 'stretch', width: '100%', maxWidth: 390, maxHeight: '90%' },
   dialogScroll: { width: '100%', flexShrink: 1 },
   dialogContent: { alignItems: 'center', paddingBottom: 7 },
-  emblem: { backgroundColor: '#EBF3FF', width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center', marginBottom: 10 },
-  eyebrow: { color: COLORS.primary, fontWeight: '900', fontSize: 10, letterSpacing: 2 },
-  title: { color: '#182542', fontWeight: '900', fontSize: 23, marginTop: 5 },
+  emblem: { backgroundColor: '#EBF3FF', width: 46, height: 46, borderRadius: 12, alignItems: 'center', justifyContent: 'center', marginBottom: 10 },
+  eyebrow: { color: COLORS.primary, fontWeight: '700', fontSize: 12, letterSpacing: 2 },
+  title: { color: '#182542', fontWeight: '700', fontSize: 23, marginTop: 5 },
   description: { color: '#6F7C91', fontSize: 12, textAlign: 'center', lineHeight: 18, marginTop: 7 },
   preview: { width: 194, maxWidth: '100%', marginTop: 17, marginBottom: 9 },
   main: { minHeight: 49, backgroundColor: COLORS.primary, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 8, borderRadius: 14, width: '100%' },
-  mainText: { color: '#FFFFFF', fontSize: 13, fontWeight: '800' },
+  mainText: { color: '#FFFFFF', fontSize: 13, fontWeight: '700' },
   secondary: { padding: 14 },
   secondaryText: { color: COLORS.textSecondary, fontWeight: '700', fontSize: 12 },
 });

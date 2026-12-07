@@ -52,6 +52,12 @@ export default function TabLayout(){
     </View>;
   }
 
+  if(profile&&profile.verification_status!=='verified')return <View style={styles.errorScreen}>
+   <View style={styles.errorIcon}><Ionicons name="shield-checkmark-outline" size={34} color={COLORS.primary}/></View>
+   <Text style={styles.errorTitle}>{profile.verification_status==='rejected'?'Verification not approved':'Account verification pending'}</Text>
+   <Text style={styles.errorText}>Your account needs school verification before recording attendance or managing events. Contact a school administrator, then refresh.</Text>
+   <View style={styles.errorActions}><AppButton theme="primary" title="Refresh verification" onPress={()=>{if(user)void refreshCachedProfile(user.id)}}/><AppButton title="Sign out" onPress={()=>void signOut()}/></View>
+  </View>;
   const isStudent=profile?.role==='student';
   const isTeacher=profile?.role==='teacher';
   const isAdmin=profile?.role==='admin';
@@ -62,7 +68,7 @@ export default function TabLayout(){
     tabBarHideOnKeyboard:true,
     tabBarActiveTintColor:COLORS.primary,
     tabBarInactiveTintColor:'#8B96AD',
-    tabBarLabelStyle:{fontSize:10,fontWeight:'700',marginTop:2,lineHeight:12},
+    tabBarLabelStyle:{fontSize: 12,fontWeight:'700',marginTop:2,lineHeight:12},
     tabBarStyle:{
       backgroundColor:COLORS.card,
       borderTopColor:COLORS.border,
@@ -77,23 +83,25 @@ export default function TabLayout(){
       elevation:9,
     },
   }}>
-    <Tabs.Screen name="index" options={{title:'Home',tabBarIcon:({color,focused})=><Ionicons name={focused?'home':'home-outline'} color={color} size={23}/>}}/>
+    <Tabs.Screen name="index" options={{title:isStudent?'Today':'Overview',tabBarIcon:({color,focused})=><Ionicons name={focused?'home':'home-outline'} color={color} size={23}/>}}/>
     <Tabs.Screen name="events" options={{title:'Events',href:isStudent?undefined:null,tabBarIcon:({color,focused})=><Ionicons name={focused?'calendar':'calendar-outline'} color={color} size={23}/>}}/>
     <Tabs.Screen name="scan" options={{title:'Scan',href:isStudent?undefined:null,tabBarIcon:({color,focused})=><Ionicons name={focused?'qr-code':'qr-code-outline'} color={color} size={23}/>}}/>
     <Tabs.Screen name="history" options={{title:isTeacher?'Attendance':'History',href:isAdmin?null:undefined,tabBarIcon:({color,focused})=><Ionicons name={isTeacher?(focused?'people':'people-outline'):(focused?'time':'time-outline')} color={color} size={23}/>}}/>
-    <Tabs.Screen name="teacher" options={{title:'Manage',href:isTeacher?undefined:null,tabBarIcon:({color,focused})=><Ionicons name={focused?'calendar':'calendar-outline'} color={color} size={23}/>}}/>
+    <Tabs.Screen name="teacher" options={{title:'Events',href:isTeacher?undefined:null,tabBarIcon:({color,focused})=><Ionicons name={focused?'calendar':'calendar-outline'} color={color} size={23}/>}}/>
     <Tabs.Screen name="admin-users" options={{title:'Users',href:isAdmin?undefined:null,tabBarIcon:({color,focused})=><Ionicons name={focused?'people':'people-outline'} color={color} size={23}/>}}/>
     <Tabs.Screen name="admin-events" options={{title:'Events',href:isAdmin?undefined:null,tabBarIcon:({color,focused})=><Ionicons name={focused?'calendar':'calendar-outline'} color={color} size={23}/>}}/>
     <Tabs.Screen name="admin-attendance" options={{title:'Attendance',href:isAdmin?undefined:null,tabBarItemStyle:{flex:1.5},tabBarIcon:({color,focused})=><Ionicons name={focused?'checkmark-done-circle':'checkmark-done-circle-outline'} color={color} size={23}/>}}/>
     <Tabs.Screen name="admin-reports" options={{title:'Reports',href:null}}/>
-    <Tabs.Screen name="profile" options={{title:'Profile',tabBarIcon:({color,focused})=><Ionicons name={focused?'person':'person-outline'} color={color} size={23}/>}}/>
+    <Tabs.Screen name="insights" options={{title:'Insights',href:isTeacher?undefined:null,tabBarIcon:({color})=><Ionicons name="sparkles-outline" color={color} size={22}/>}}/>
+    <Tabs.Screen name="verification" options={{title:'Verification',href:null}}/>
+    <Tabs.Screen name="profile"  options={{title:'Account',tabBarIcon:({color,focused})=><Ionicons name={focused?'person':'person-outline'} color={color} size={23}/>}}/>
   </Tabs>;
 }
 
 const styles=StyleSheet.create({
   errorScreen:{flex:1,alignItems:'center',justifyContent:'center',paddingHorizontal:28,backgroundColor:COLORS.background},
-  errorIcon:{width:68,height:68,borderRadius:22,alignItems:'center',justifyContent:'center',marginBottom:18,backgroundColor:COLORS.primarySoft,borderWidth:1,borderColor:COLORS.border},
-  errorTitle:{fontSize:20,fontWeight:'800',color:COLORS.textPrimary,textAlign:'center'},
-  errorText:{marginTop:8,fontSize:13,lineHeight:20,color:COLORS.textSecondary,textAlign:'center',maxWidth:360},
+  errorIcon:{width:68,height:68,borderRadius: 12,alignItems:'center',justifyContent:'center',marginBottom:18,backgroundColor:COLORS.primarySoft,borderWidth:1,borderColor:COLORS.border},
+  errorTitle:{fontSize: 20,fontWeight: '700',color:COLORS.textPrimary,textAlign:'center'},
+  errorText:{marginTop:8,fontSize: 13,lineHeight:20,color:COLORS.textSecondary,textAlign:'center',maxWidth:360},
   errorActions:{width:'100%',maxWidth:320,marginTop:20},
 });

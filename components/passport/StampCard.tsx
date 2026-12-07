@@ -133,8 +133,8 @@ const styles = StyleSheet.create({
   },
   edition: {
     width: '100%',
-    fontWeight: '800',
-    fontSize: 8,
+    fontWeight: '700',
+    fontSize: 12,
     letterSpacing: 0.45,
     lineHeight: 11,
     textAlign: 'center',
@@ -143,7 +143,7 @@ const styles = StyleSheet.create({
   iconRing: {
     width: 49,
     height: 49,
-    borderRadius: 25,
+    borderRadius: 12,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
@@ -157,16 +157,16 @@ const styles = StyleSheet.create({
   },
   title: {
     width: '100%',
-    fontWeight: '900',
-    fontSize: 11.5,
+    fontWeight: '700',
+    fontSize: 12,
     lineHeight: 14,
     textAlign: 'center',
     includeFontPadding: false,
   },
   year: {
-    fontWeight: '800',
+    fontWeight: '700',
     letterSpacing: 1.5,
-    fontSize: 11,
+    fontSize: 12,
     lineHeight: 14,
     includeFontPadding: false,
   },
@@ -180,7 +180,7 @@ const styles = StyleSheet.create({
   },
   underText: {
     color: '#76849A',
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '700',
   },
 });

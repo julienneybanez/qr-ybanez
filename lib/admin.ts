@@ -28,6 +28,7 @@ export type AdminUser = {
   full_name: string | null;
   role: Role;
   student_id: string | null;
+  verification_status: 'pending' | 'verified' | 'rejected';
   created_at: string;
   updated_at: string;
 };
@@ -100,7 +101,7 @@ export async function getAdminDashboardStats(): Promise<AdminResult<AdminDashboa
 export async function getAdminUsers(): Promise<AdminResult<AdminUser[]>> {
   const { data, error } = await supabase
     .from('profiles')
-    .select('id, email, full_name, role, student_id, created_at, updated_at')
+    .select('id, email, full_name, role, student_id, verification_status, created_at, updated_at')
     .order('created_at', { ascending: false });
 
   return {

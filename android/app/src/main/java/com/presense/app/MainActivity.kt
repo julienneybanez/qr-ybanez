@@ -1,4 +1,4 @@
-package com.julienney.QRATT
+package com.presense.app
 import expo.modules.splashscreen.SplashScreenManager
 
 import android.os.Build

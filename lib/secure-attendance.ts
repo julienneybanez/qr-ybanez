@@ -6,13 +6,14 @@ export type IssuedEventToken = {
   token: string;
   server_now: string;
   expires_at: string;
+  checkpoint?: string;
 };
 
 export async function issueEventToken(eventId: string): Promise<{
   data: IssuedEventToken | null;
   error: string | null;
 }> {
-  const { data, error } = await supabase.rpc('issue_event_qr', { p_event_id: eventId });
+  const { data, error } = await supabase.rpc('issue_presense_qr', { p_event_id: eventId });
   return { data: error ? null : data as IssuedEventToken, error: error?.message ?? null };
 }
 

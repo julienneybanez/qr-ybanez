@@ -1,3 +1,6 @@
+import { DEFAULT_EVENT_OPTIONS, type EventOptions } from '@/lib/events';
+import { optionsOf } from '@/lib/presense';
+import type { AIDraft } from '@/lib/ai';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { type DateTimePickerEvent } from '@react-native-community/datetimepicker';
 import { router, useFocusEffect } from 'expo-router';
@@ -29,6 +32,7 @@ export default function AdminEventsScreen(){
   const[editingEvent,setEditingEvent]=useState<AdminEventRecord|null>(null);
   const[viewEvent,setViewEvent]=useState<AdminEventRecord|null>(null);
   const[qrEvent,setQrEvent]=useState<CloudEvent|null>(null);
+  const [options,setOptions]=useState<EventOptions>(DEFAULT_EVENT_OPTIONS);
   const[title,setTitle]=useState('');
   const[eventId,setEventId]=useState('');
   const[venue,setVenue]=useState('');
@@ -62,9 +66,18 @@ export default function AdminEventsScreen(){
     }
   },[profile?.role,loadEvents]));
 
+  const applyDraft=(draft:AIDraft)=>{
+    setEditingEvent(null);setTitle(draft.title);setEventId(draft.eventCode);setVenue(draft.venue);setDescription(draft.description);
+    if(draft.start)setStartDate(new Date(draft.start));
+    if(draft.end)setEndDate(new Date(draft.end));
+    setLateAfterMinutes(draft.lateAfterMinutes);
+    setOptions({...DEFAULT_EVENT_OPTIONS,audience_department:draft.department||null,audience_course:draft.course||null,audience_year:draft.year||null,audience_section:draft.section||null,is_required:draft.required,checkpoint_mode:draft.checkpointMode});
+    setMessageType('success');setMessage('AI draft generated. Review every field, especially dates and eligibility. '+draft.warnings.join(' '));
+  };
   const resetForm=()=>{
     const now=new Date();
     setEditingEvent(null);
+    setOptions(DEFAULT_EVENT_OPTIONS);
     setTitle('');
     setEventId('');
     setVenue('');
@@ -143,7 +156,7 @@ export default function AdminEventsScreen(){
       description:description.trim(),
       start:startDate.toISOString(),
       end:endDate.toISOString(),
-      lateAfterMinutes,
+      lateAfterMinutes, options,
       ...(collections.length ? { stampCollectionId } : {}),
     };
 
@@ -186,6 +199,7 @@ export default function AdminEventsScreen(){
   const editEvent=(event:AdminEventRecord)=>{
     const now=new Date();
     setEditingEvent(event);
+    setOptions(optionsOf(event));
     setEventId(event.event_code);
     setTitle(event.title);
     setVenue(event.venue??'');
@@ -251,6 +265,7 @@ export default function AdminEventsScreen(){
   return <SafeAreaView style={styles.safeArea} edges={['top']}>
     <ScrollView style={styles.container} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
       <TeacherEventForm
+          options={options} onOptionsChange={setOptions} onAIDraft={applyDraft}
         editingEvent={editingEvent}
         title={title}
         eventId={eventId}
@@ -378,32 +393,32 @@ const styles=StyleSheet.create({
   safeArea:{flex:1,backgroundColor:COLORS.navy},
   container:{flex:1,backgroundColor:COLORS.background},
   content:{paddingHorizontal:20,paddingTop:12,paddingBottom:110},
-  collectionPanel:{marginTop:12,marginBottom:17,padding:14,borderRadius:18,backgroundColor:COLORS.card,borderWidth:1,borderColor:COLORS.border},collectionHeader:{flexDirection:'row',alignItems:'center',gap:8},collectionHeading:{fontSize:14,fontWeight:'900',color:COLORS.textPrimary},collectionHelper:{fontSize:10,color:COLORS.textSecondary,lineHeight:16,marginTop:7,marginBottom:7},collectionRow:{flexDirection:'row',alignItems:'center',borderTopWidth:1,borderTopColor:COLORS.border,paddingVertical:10},collectionInfo:{flex:1},collectionName:{fontSize:11.5,fontWeight:'800',color:COLORS.textPrimary},collectionState:{fontSize:10,color:COLORS.textSecondary,marginTop:3},collectionToggle:{flexDirection:'row',gap:4,alignItems:'center',borderRadius:99,backgroundColor:COLORS.primarySoft,paddingHorizontal:10,paddingVertical:7},collectionToggleActive:{backgroundColor:COLORS.primarySoft},collectionToggleText:{fontSize:10,fontWeight:'800',color:COLORS.primary},
-  stampSection:{marginTop:18,backgroundColor:COLORS.primarySoft,borderRadius:14,padding:12},stampSectionTitle:{fontSize:12,fontWeight:'900',color:COLORS.textPrimary},stampSectionHint:{fontSize:10,color:COLORS.textSecondary,lineHeight:15,marginTop:4},stampChoices:{marginTop:10,gap:6},stampChoice:{minHeight:40,borderRadius:11,backgroundColor:COLORS.card,paddingHorizontal:10,paddingVertical:7,flexDirection:'row',alignItems:'center',gap:8,borderWidth:1,borderColor:COLORS.border},stampChoiceSelected:{borderColor:COLORS.primary},stampChoiceText:{fontWeight:'700',fontSize:11,color:COLORS.textPrimary},
+  collectionPanel:{marginTop:12,marginBottom:17,padding:14,borderRadius: 12,backgroundColor:COLORS.card,borderWidth:1,borderColor:COLORS.border},collectionHeader:{flexDirection:'row',alignItems:'center',gap:8},collectionHeading:{fontSize: 14,fontWeight: '700',color:COLORS.textPrimary},collectionHelper:{fontSize: 12,color:COLORS.textSecondary,lineHeight:16,marginTop:7,marginBottom:7},collectionRow:{flexDirection:'row',alignItems:'center',borderTopWidth:1,borderTopColor:COLORS.border,paddingVertical:10},collectionInfo:{flex:1},collectionName:{fontSize: 12,fontWeight: '700',color:COLORS.textPrimary},collectionState:{fontSize: 12,color:COLORS.textSecondary,marginTop:3},collectionToggle:{flexDirection:'row',gap:4,alignItems:'center',borderRadius:99,backgroundColor:COLORS.primarySoft,paddingHorizontal:10,paddingVertical:7},collectionToggleActive:{backgroundColor:COLORS.primarySoft},collectionToggleText:{fontSize: 12,fontWeight: '700',color:COLORS.primary},
+  stampSection:{marginTop:18,backgroundColor:COLORS.primarySoft,borderRadius:14,padding:12},stampSectionTitle:{fontSize: 12,fontWeight: '700',color:COLORS.textPrimary},stampSectionHint:{fontSize: 12,color:COLORS.textSecondary,lineHeight:15,marginTop:4},stampChoices:{marginTop:10,gap:6},stampChoice:{minHeight:40,borderRadius:11,backgroundColor:COLORS.card,paddingHorizontal:10,paddingVertical:7,flexDirection:'row',alignItems:'center',gap:8,borderWidth:1,borderColor:COLORS.border},stampChoiceSelected:{borderColor:COLORS.primary},stampChoiceText:{fontWeight:'700',fontSize: 12,color:COLORS.textPrimary},
   listHeader:{marginTop:8,marginBottom:11,flexDirection:'row',alignItems:'flex-end',justifyContent:'space-between',gap:10},
-  listTitle:{fontSize:19,fontWeight:'800',color:COLORS.textPrimary},
-  loadingText:{fontSize:9.5,color:COLORS.textSecondary},
+  listTitle:{fontSize: 19,fontWeight: '700',color:COLORS.textPrimary},
+  loadingText:{fontSize: 12,color:COLORS.textSecondary},
   searchBox:{minHeight:46,flexDirection:'row',alignItems:'center',gap:8,borderWidth:1,borderColor:COLORS.border,borderRadius:15,backgroundColor:COLORS.card,paddingHorizontal:12,marginBottom:11},
-  searchInput:{flex:1,fontSize:12.5,color:COLORS.textPrimary},
-  card:{backgroundColor:COLORS.card,borderWidth:1,borderColor:COLORS.border,borderRadius:20,padding:14,marginBottom:11},
+  searchInput:{flex:1,fontSize: 12.5,color:COLORS.textPrimary},
+  card:{backgroundColor:COLORS.card,borderWidth:1,borderColor:COLORS.border,borderRadius: 12,padding:14,marginBottom:11},
   cardTop:{flexDirection:'row',alignItems:'center',gap:10,marginBottom:6},
   eventIcon:{width:42,height:42,borderRadius:14,backgroundColor:COLORS.primarySoft,alignItems:'center',justifyContent:'center'},
   eventHeading:{flex:1,minWidth:0},
-  eventTitle:{fontSize:14,fontWeight:'800',color:COLORS.textPrimary},
-  eventCode:{marginTop:3,fontSize:10,fontWeight:'700',color:COLORS.primary},
+  eventTitle:{fontSize: 14,fontWeight: '700',color:COLORS.textPrimary},
+  eventCode:{marginTop:3,fontSize: 12,fontWeight:'700',color:COLORS.primary},
   badge:{borderRadius:999,backgroundColor:COLORS.primarySoft,paddingHorizontal:8,paddingVertical:5},
-  badgeText:{fontSize:9,fontWeight:'800',color:COLORS.primary},
+  badgeText:{fontSize: 12,fontWeight: '700',color:COLORS.primary},
   meta:{flexDirection:'row',alignItems:'center',gap:6,marginTop:7},
-  metaText:{flex:1,fontSize:10.5,color:COLORS.textSecondary},
+  metaText:{flex:1,fontSize: 12,color:COLORS.textSecondary},
   summaryRow:{flexDirection:'row',justifyContent:'space-between',gap:8,marginTop:12,paddingTop:10,borderTopWidth:1,borderTopColor:COLORS.border},
-  summaryText:{fontSize:9.5,fontWeight:'700',color:COLORS.textSecondary},
+  summaryText:{fontSize: 12,fontWeight:'700',color:COLORS.textSecondary},
   actions:{flexDirection:'row',flexWrap:'wrap',gap:7,marginTop:11},
   action:{minHeight:34,flexDirection:'row',alignItems:'center',gap:5,borderRadius:999,backgroundColor:COLORS.primarySoft,paddingHorizontal:11,paddingVertical:7},
   actionDanger:{backgroundColor:COLORS.dangerSoft},
-  actionText:{fontSize:10.5,fontWeight:'800'},
+  actionText:{fontSize: 12,fontWeight: '700'},
   pressed:{opacity:.75},
-  empty:{minHeight:180,alignItems:'center',justifyContent:'center',backgroundColor:COLORS.card,borderWidth:1,borderColor:COLORS.border,borderRadius:20,padding:20},
-  emptyTitle:{marginTop:10,fontSize:15,fontWeight:'800',color:COLORS.textPrimary},
-  emptyText:{marginTop:5,fontSize:11,lineHeight:17,color:COLORS.textSecondary,textAlign:'center'},
+  empty:{minHeight:180,alignItems:'center',justifyContent:'center',backgroundColor:COLORS.card,borderWidth:1,borderColor:COLORS.border,borderRadius: 12,padding:20},
+  emptyTitle:{marginTop:10,fontSize: 15,fontWeight: '700',color:COLORS.textPrimary},
+  emptyText:{marginTop:5,fontSize: 12,lineHeight:17,color:COLORS.textSecondary,textAlign:'center'},
   denied:{flex:1,alignItems:'center',justifyContent:'center',backgroundColor:COLORS.background,paddingHorizontal:28},
 });

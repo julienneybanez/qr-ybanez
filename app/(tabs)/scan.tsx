@@ -1,9 +1,10 @@
+import * as Haptics from 'expo-haptics';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { router } from 'expo-router';
 import { useIsFocused } from '@react-navigation/native';
-import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, Pressable, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import AppButton from '@/components/AppButton';
 import StampUnlockModal from '@/components/passport/StampUnlockModal';
@@ -16,6 +17,8 @@ export default function ScanScreen() {
   const { user } = useAuth();
   const isFocused = useIsFocused();
   const [permission, requestPermission] = useCameraPermissions();
+  const busy=useRef(false);
+  const [torch,setTorch]=useState(false);
   const [scanned,setScanned]=useState(false);
   const [processing,setProcessing]=useState(false);
   const [result,setResult]=useState<RegisterResult|null>(null);
@@ -23,6 +26,8 @@ export default function ScanScreen() {
 
   useEffect(()=>{
     if(!isFocused){
+      busy.current=false;
+      setTorch(false);
       setScanned(false);
       setProcessing(false);
       setResult(null);
@@ -31,7 +36,8 @@ export default function ScanScreen() {
   },[isFocused]);
 
   const handleBarcodeScanned=useCallback(async({data}:{data:string})=>{
-    if(scanned||processing||!isFocused)return;
+    if(busy.current||scanned||processing||!isFocused)return;
+    busy.current=true;
     setScanned(true);
     setProcessing(true);
     setResult(null);
@@ -40,6 +46,7 @@ export default function ScanScreen() {
       const next=await registerAttendance(data,user?.id??'unknown');
       if(!isFocused)return;
       setResult(next);
+      if(Platform.OS!=='web')void Haptics.notificationAsync(next.success?Haptics.NotificationFeedbackType.Success:next.alreadyCheckedIn?Haptics.NotificationFeedbackType.Warning:Haptics.NotificationFeedbackType.Error).catch(()=>{});
       // Attendance is recorded first; passport decoration must never delay QR validation.
       if(next.success && !next.alreadyCheckedIn && next.eventCode && next.recordedAt){
         void getMyPassport().then(response=>{
@@ -52,12 +59,13 @@ export default function ScanScreen() {
           if(earned)setUnlockedStamp(earned);
         }).catch(()=>{});
       }
-    }finally{
+    }catch{setResult({success:false,message:'Connection interrupted. Please try again.'});}finally{
       if(isFocused)setProcessing(false);
     }
   },[scanned,processing,isFocused,user?.id]);
 
   const handleScanAgain=()=>{
+    busy.current=false;
     setScanned(false);
     setProcessing(false);
     setResult(null);
@@ -72,14 +80,14 @@ export default function ScanScreen() {
     return <View style={styles.permissionContainer}>
       <View style={styles.permissionIcon}><Ionicons name="camera-outline" size={30} color={COLORS.primary}/></View>
       <Text style={styles.permissionTitle}>Camera permission needed</Text>
-      <Text style={styles.permissionSubtitle}>QR Attendance needs camera access to scan event QR codes.</Text>
+      <Text style={styles.permissionSubtitle}>Presense needs camera access to scan event QR codes.</Text>
       <AppButton theme="primary" title="Grant Permission" icon="camera-outline" onPress={requestPermission}/>
     </View>;
   }
 
   return <SafeAreaView style={styles.safeArea} edges={['top']}>
     <View style={styles.header}>
-      <Text style={styles.headerTitle}>Scan QR Code</Text>
+      <View style={{flexDirection:"row",alignItems:"center",justifyContent:"space-between"}}><Text style={styles.headerTitle}>Scan QR Code</Text><Pressable accessibilityRole="button" accessibilityLabel={torch?"Turn flashlight off":"Turn flashlight on"} onPress={()=>setTorch(x=>!x)} style={{padding:12}}><Ionicons name={torch?"flashlight":"flashlight-outline"} size={24} color="#FFFFFF"/></Pressable></View>
     </View>
 
     {!scanned ? (
@@ -89,6 +97,7 @@ export default function ScanScreen() {
             <CameraView
               style={StyleSheet.absoluteFill}
               facing="back"
+              enableTorch={torch}
               barcodeScannerSettings={{ barcodeTypes: ['qr'] }}
               onBarcodeScanned={handleBarcodeScanned}
             />
@@ -149,19 +158,20 @@ function SuccessResult({result,onScanAgain}:{result:RegisterResult;onScanAgain:(
 
   return <>
     <View style={[styles.resultIcon,{backgroundColor:background}]}><Ionicons name={late?'time-outline':'checkmark-outline'} size={23} color={color}/></View>
-    <Text style={styles.resultTitle}>Attendance Recorded</Text>
+    <Text style={styles.resultTitle}>{result.checkpoint??"Attendance"} recorded</Text>
     <Text style={styles.eventTitle}>{result.eventTitle||'School Event'}</Text>
     {result.eventCode?<Text style={styles.eventCode}>{result.eventCode}</Text>:null}
 
     <View style={styles.confirmationBox}>
       <Detail label="Status" value={late?'Late':'Present'} valueColor={color}/>
+      {result.required!==undefined?<><View style={styles.divider}/><Detail label="Checkpoints" value={`${result.completed}/${result.required} completed`}/></>:null}
       <View style={styles.divider}/>
       <Detail label="Recorded at" value={recordedAt}/>
       {result.studentNumber?<><View style={styles.divider}/><Detail label="Student ID" value={result.studentNumber}/></>:null}
     </View>
 
     <Text style={styles.resultMessage}>
-      {late
+      {result.required!==undefined&&result.completed!==result.required?'Return for the remaining attendance checkpoints.':late
         ? 'This scan was after the event\'s '+(result.lateAfterMinutes??15)+'-minute late threshold.'
         : 'Your attendance was recorded within the event\'s allowed on-time window.'}
     </Text>
@@ -194,7 +204,7 @@ function AlreadyCheckedInResult({result,onScanAgain}:{result:RegisterResult;onSc
       {result.studentNumber?<><View style={styles.divider}/><Detail label="Student ID" value={result.studentNumber}/></>:null}
     </View>
     <Text style={styles.resultMessage}>
-      Your attendance for this event has already been recorded. You do not need to scan again.
+      This checkpoint has already been recorded. Return for any remaining checkpoints.
     </Text>
     <AppButton theme="primary" title="Scan Another" icon="refresh-outline" onPress={onScanAgain}/>
   </>;
@@ -218,7 +228,7 @@ const C=34,W=4;
 const styles=StyleSheet.create({
   safeArea:{flex:1,backgroundColor:COLORS.navy},
   header:{backgroundColor:COLORS.navy,paddingHorizontal:20,paddingTop:14,paddingBottom:16},
-  headerTitle:{color:'#fff',fontSize:21,fontWeight:'800',letterSpacing:-.35},
+  headerTitle:{color:'#fff',fontSize: 21,fontWeight: '700',letterSpacing:-.35},
   cameraSection:{flex:1,minHeight:350,backgroundColor:'#101726',position:'relative',alignItems:'center',justifyContent:'center'},
   frame:{width:230,height:230,position:'relative'},
   corner:{position:'absolute',width:C,height:C,borderColor:'#fff'},
@@ -228,23 +238,23 @@ const styles=StyleSheet.create({
   bottomRight:{bottom:0,right:0,borderBottomWidth:W,borderRightWidth:W,borderBottomRightRadius:13},
   scanLine:{position:'absolute',left:14,right:14,top:'50%',height:3,borderRadius:2,backgroundColor:'#5F82FF',shadowColor:'#5F82FF',shadowOpacity:.9,shadowRadius:9,elevation:7},
   cameraHint:{position:'absolute',left:22,right:22,bottom:18,backgroundColor:'rgba(9,14,31,.7)',borderRadius:16,paddingHorizontal:14,paddingVertical:12,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:8},
-  cameraHintText:{color:'#fff',fontSize:12,fontWeight:'600'},
+  cameraHintText:{color:'#fff',fontSize: 12,fontWeight:'600'},
   readyCard:{backgroundColor:COLORS.card,paddingHorizontal:20,paddingTop:12,paddingBottom:18,alignItems:'center'},
   resultScroll:{flex:1,backgroundColor:COLORS.card},
   resultCard:{flexGrow:1,backgroundColor:COLORS.card,paddingHorizontal:20,paddingTop:24,paddingBottom:24,alignItems:'center',justifyContent:'center'},
   resultIcon:{width:46,height:46,borderRadius:15,backgroundColor:COLORS.primarySoft,alignItems:'center',justifyContent:'center',marginBottom:8},
   resultIconError:{backgroundColor:COLORS.dangerSoft},
-  resultTitle:{fontSize:16,fontWeight:'800',color:COLORS.textPrimary,textAlign:'center',marginTop:4},
-  eventTitle:{fontSize:13,fontWeight:'800',color:COLORS.textPrimary,textAlign:'center',marginTop:6},
-  eventCode:{fontSize:10,fontWeight:'700',color:COLORS.primary,marginTop:2},
-  resultMessage:{fontSize:11,lineHeight:17,color:COLORS.textSecondary,textAlign:'center',marginTop:8,marginBottom:12},
+  resultTitle:{fontSize: 16,fontWeight: '700',color:COLORS.textPrimary,textAlign:'center',marginTop:4},
+  eventTitle:{fontSize: 13,fontWeight: '700',color:COLORS.textPrimary,textAlign:'center',marginTop:6},
+  eventCode:{fontSize: 12,fontWeight:'700',color:COLORS.primary,marginTop:2},
+  resultMessage:{fontSize: 12,lineHeight:17,color:COLORS.textSecondary,textAlign:'center',marginTop:8,marginBottom:12},
   confirmationBox:{width:'100%',marginTop:11,backgroundColor:COLORS.surface,borderRadius:15,paddingHorizontal:12},
   detailRow:{minHeight:38,flexDirection:'row',alignItems:'center',justifyContent:'space-between'},
-  detailLabel:{fontSize:10,color:COLORS.textSecondary},
-  detailValue:{fontSize:11,fontWeight:'800',color:COLORS.textPrimary},
+  detailLabel:{fontSize: 12,color:COLORS.textSecondary},
+  detailValue:{fontSize: 12,fontWeight: '700',color:COLORS.textPrimary},
   divider:{height:1,backgroundColor:COLORS.border},
   permissionContainer:{flex:1,backgroundColor:COLORS.background,justifyContent:'center',alignItems:'center',paddingHorizontal:28},
-  permissionIcon:{width:64,height:64,borderRadius:20,backgroundColor:COLORS.primarySoft,alignItems:'center',justifyContent:'center',marginBottom:18},
-  permissionTitle:{fontSize:20,fontWeight:'800',color:COLORS.textPrimary,marginBottom:8,textAlign:'center'},
-  permissionSubtitle:{fontSize:14,lineHeight:20,color:COLORS.textSecondary,textAlign:'center',marginBottom:20},
+  permissionIcon:{width:64,height:64,borderRadius: 12,backgroundColor:COLORS.primarySoft,alignItems:'center',justifyContent:'center',marginBottom:18},
+  permissionTitle:{fontSize: 20,fontWeight: '700',color:COLORS.textPrimary,marginBottom:8,textAlign:'center'},
+  permissionSubtitle:{fontSize: 14,lineHeight:20,color:COLORS.textSecondary,textAlign:'center',marginBottom:20},
 });

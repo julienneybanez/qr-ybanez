@@ -1,149 +1,61 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useState } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import {router,useFocusEffect} from 'expo-router';
+import {useCallback,useState} from 'react';
+import {ActivityIndicator,Image,Pressable,ScrollView,StyleSheet,Text,View,RefreshControl,useWindowDimensions} from 'react-native';
+import {SafeAreaView} from 'react-native-safe-area-context';
 import AdminHome from '@/components/admin/AdminHome';
-import { COLORS } from '@/constants/colors';
-import { getAttendanceHistory, getTeacherEventAttendance } from '@/lib/attendance';
-import { useAuth } from '@/lib/auth';
-import { getEventDisplayStatus, getEventsByTeacher, getStudentEvents } from '@/lib/events';
-import { useCachedProfile } from '@/lib/profile-cache';
-
-type HomeStats = {
-  first: number;
-  second: number;
-  third: number;
-};
-
-const EMPTY_STATS:HomeStats={first:0,second:0,third:0};
-
-export default function Index() {
-  const { user } = useAuth();
-  const { profile } = useCachedProfile(user?.id);
-  const isTeacher = profile?.role === 'teacher';
-  const isAdmin = profile?.role === 'admin';
-  const [stats,setStats]=useState<HomeStats>(EMPTY_STATS);
-
-  const loadStats=useCallback(async()=>{
-    if(!user||!profile||profile.role==='admin')return;
-
-    if(profile.role==='teacher'){
-      const[events,attendance]=await Promise.all([
-        getEventsByTeacher(user.id),
-        getTeacherEventAttendance(user.id),
-      ]);
-
-      setStats({
-        first:events.length,
-        second:events.filter(event=>getEventDisplayStatus(event)==='Ongoing').length,
-        third:attendance.reduce((total,event)=>total+event.attendeeCount,0),
-      });
-      return;
-    }
-
-    const[events,history]=await Promise.all([
-      getStudentEvents(),
-      getAttendanceHistory(user.id),
-    ]);
-
-    setStats({
-      first:events.filter(event=>getEventDisplayStatus(event)==='Upcoming').length,
-      second:history.length,
-      third:history.filter(record=>record.status==='late').length,
-    });
-  },[user?.id,profile?.role]);
-
-  useFocusEffect(useCallback(()=>{void loadStats()},[loadStats]));
-
-  const summary=isTeacher?[
-    {label:'My Events',value:stats.first,icon:'calendar-outline' as const},
-    {label:'Ongoing',value:stats.second,icon:'radio-button-on-outline' as const},
-    {label:'Attendance',value:stats.third,icon:'people-outline' as const},
-  ]:[
-    {label:'Upcoming',value:stats.first,icon:'calendar-outline' as const},
-    {label:'Attendance',value:stats.second,icon:'checkmark-done-outline' as const},
-    {label:'Late',value:stats.third,icon:'time-outline' as const},
-  ];
-
-  if (isAdmin) {
-    return <AdminHome />;
-  }
-
-
-  return (
-    <SafeAreaView style={styles.safeArea} edges={['top']}>
-      <ScrollView style={styles.container} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <View style={styles.hero}>
-          <View style={styles.glowLarge}/><View style={styles.glowSmall}/>
-          <View style={styles.heroTop}>
-            <View style={styles.brandRow}>
-              <View style={styles.logoShell}><Image source={require('../../assets/images/icon.png')} style={styles.logo} resizeMode="contain"/></View>
-              <View style={styles.brandCopy}><Text style={styles.brandTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>QR Attendance</Text></View>
-            </View>
-            <View style={styles.avatar}><Text style={styles.avatarText}>{(profile?.full_name?.trim()?.[0] || 'U').toUpperCase()}</Text></View>
-          </View>
-        </View>
-
-        <View style={styles.body}>
-          <View style={styles.summaryRow}>
-            {summary.map(item=><SummaryCard key={item.label} {...item}/>)}
-          </View>
-
-          <Pressable onPress={() => router.push(isTeacher ? '/teacher' : '/scan')} style={({pressed}) => [styles.mainAction,pressed&&styles.pressed]}>
-            <View style={styles.mainActionIcon}><Ionicons name={isTeacher ? 'calendar-outline' : 'scan-outline'} size={30} color={COLORS.primary}/></View>
-            <View style={styles.mainActionText}>
-              <Text style={styles.mainActionTitle}>{isTeacher ? 'Manage Events' : 'Scan QR Code'}</Text>
-              <Text style={styles.mainActionSubtitle}>{isTeacher ? 'Create, edit, close, and display your event QR codes.' : 'Record your attendance at school events.'}</Text>
-            </View>
-            <View style={styles.actionArrow}><Ionicons name="arrow-forward-outline" size={20} color="#FFFFFF"/></View>
-          </Pressable>
-
-          <View style={[styles.quickGrid,isTeacher&&styles.teacherQuickGrid]}>
-            {!isTeacher ? <QuickAction title="Events" subtitle="Browse school events" icon="calendar-outline" onPress={() => router.push('/events')}/> : null}
-            <QuickAction title={isTeacher?'Attendance':'History'} subtitle={isTeacher ? 'Monitor event attendance' : 'View your attendance'} icon="time-outline" onPress={() => router.push('/history')}/>
-            <QuickAction title="Profile" subtitle="Your account information" icon="person-outline" onPress={() => router.push('/profile')}/>
-          </View>
-
-          {!isTeacher ? <Pressable accessibilityRole="button" onPress={()=>router.push('/passport')} style={({pressed})=>[styles.passportBanner,pressed&&styles.pressed]}><View style={styles.passportBannerIcon}><Ionicons name="book-outline" size={25} color={COLORS.primary}/></View><View style={{flex:1}}><Text style={styles.passportBannerTitle}>My Event Passport</Text><Text style={styles.passportBannerSubtitle}>Collect stamps from your campus events</Text></View><Ionicons name="chevron-forward" size={19} color={COLORS.primary}/></Pressable> : null}
-          <View style={styles.infoCard}>
-            <View style={styles.infoArt}><Ionicons name={isTeacher ? 'people-outline' : 'scan-outline'} size={30} color={COLORS.primary}/></View>
-            <View style={styles.infoText}>
-              <Text style={styles.infoTitle}>How it works?</Text>
-              <Text style={styles.infoCopy}>{isTeacher ? 'Create an event, show its QR code, then monitor the attendee list live from Attendance.' : 'Scan the QR code provided at school events. Browse available events and review your attendance history anytime.'}</Text>
-            </View>
-          </View>
-        </View>
-      </ScrollView>
-    </SafeAreaView>
-  );
+import AppButton from '@/components/AppButton';
+import {Notice, Pill, RowAction, Section, Surface} from '@/components/ui/Primitives';
+import {COLORS,TYPE} from '@/constants/colors';
+import {getAttendanceHistory, type AttendanceRecord} from '@/lib/attendance';
+import {useAuth} from '@/lib/auth';
+import {getEventDisplayStatus,getEventsByTeacher,getStudentEvents,type CloudEvent} from '@/lib/events';
+import {useCachedProfile} from '@/lib/profile-cache';
+import {eventMetrics,type EventMetrics} from '@/lib/presense';
+export default function Home(){
+ const {user}=useAuth(),{profile}=useCachedProfile(user?.id);
+ const teacher=profile?.role==='teacher';
+ const [events,setEvents]=useState<CloudEvent[]>([]),[history,setHistory]=useState<AttendanceRecord[]>([]),[metrics,setMetrics]=useState<EventMetrics|null>(null),[loading,setLoading]=useState(true);
+ const [error,setError]=useState('');
+ const {width}=useWindowDimensions();
+ const load=useCallback(async()=>{
+   if(!user||!profile||profile.role==='admin')return;
+   setLoading(true);setError('');
+   try{
+    const rows=teacher?await getEventsByTeacher(user.id):await getStudentEvents();setEvents(rows);
+    if(!teacher)setHistory(await getAttendanceHistory(user.id));
+    else {const active=rows.find(e=>getEventDisplayStatus(e)==='Ongoing');setMetrics(active?(await eventMetrics(active.id)).data:null);}
+   }catch{setError('Could not refresh the dashboard.');}finally{setLoading(false);}
+ },[user?.id,profile?.role,teacher]);
+ useFocusEffect(useCallback(()=>{void load()},[load]));
+ if(profile?.role==='admin')return <AdminHome/>;
+ const active=events.find(e=>getEventDisplayStatus(e)==='Ongoing');
+ const future=events.filter(e=>getEventDisplayStatus(e)==='Upcoming').sort((a,b)=>Date.parse(a.start_time??'')-Date.parse(b.start_time??'')).slice(0,3);
+ const first=profile?.full_name?.trim().split(' ')[0]??'there';
+ const attended=history.filter(h=>h.completedAt&&(h.status==='present'||h.status==='late')).length;
+ const now=new Date(),greeting=now.getHours()<12?'Good morning':now.getHours()<18?'Good afternoon':'Good evening';
+ return <SafeAreaView style={s.safe} edges={['top']}>
+  <ScrollView refreshControl={<RefreshControl refreshing={loading} onRefresh={()=>void load()}/>} contentContainerStyle={[s.content,{maxWidth:width>800?840:560}]} showsVerticalScrollIndicator={false}>
+   <View style={s.brand}><Image source={require('../../assets/images/icon.png')} style={s.logo}/><Text style={s.brandText}>Presense</Text><View style={{flex:1}}/><Pressable style={s.avatar} accessibilityRole="button" accessibilityLabel="My account" onPress={()=>router.push('/profile')}><Text style={s.avatarText}>{first[0]?.toUpperCase()}</Text></Pressable></View>
+   <View style={{gap:4}}><Text style={s.date}>{now.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})}</Text><Text accessibilityRole="header" style={s.title}>{teacher?'Event control center':greeting+', '+first+'.'}</Text><Text style={s.muted}>{teacher?'Manage your sessions and attendance.':'Your campus day, in one place.'}</Text></View>
+   {error?<Notice message={error} error/>:null}
+   {loading&&events.length===0?<ActivityIndicator color={COLORS.primary}/>:active?<View style={s.hero}><View style={s.heroTop}><Text style={s.heroStatus}>●  CHECK-IN OPEN</Text><Ionicons name="qr-code-outline" size={26} color="#FFF"/></View><Text style={s.heroTitle}>{active.title}</Text><Text style={s.heroDetail}>{active.venue??'Campus event'} · {active.start_time?new Date(active.start_time).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'Now'}</Text>
+    {teacher&&metrics?<><Text style={s.heroTitle}>{metrics.recorded} / {metrics.expected} checked in</Text><View style={s.progress}><View style={[s.fill,{width:(metrics.expected?Math.min(100,metrics.recorded/metrics.expected*100):0)+'%' as `${number}%`}]}/></View><Text style={s.heroDetail}>{metrics.completed} completed · {metrics.late} late</Text></>:!teacher&&history.some(h=>h.eventUuid===active.id)?<Text style={s.heroDetail}>{history.find(h=>h.eventUuid===active.id)?.completedAt?'All required checkpoints completed.':'Check-in recorded. Return for remaining checkpoints.'}</Text>:null}
+    <Pressable accessibilityRole="button" style={s.heroButton} onPress={()=>router.push(teacher?'/teacher':'/scan')}><Ionicons name={teacher?'radio-outline':'scan-outline'} size={22} color={COLORS.primary}/><Text style={s.heroButtonText}>{teacher?'Open event workspace':'Scan to check in'}</Text></Pressable>
+   </View>:<Surface><Pill label="No active check-in"/><Text style={s.heading}>{teacher?'Ready to create an event?':'You’re all caught up.'}</Text><Text style={s.muted}>{teacher?'Set up your next session or create a draft with AI.':'Your next eligible event will appear here when attendance opens.'}</Text><AppButton theme="primary" title={teacher?'Manage events':'Browse events'} icon={teacher?'add':'calendar-outline'} onPress={()=>router.push(teacher?'/teacher':'/events')}/></Surface>}
+   <Section title={teacher?'Your event activity':'My attendance'}>
+    <View style={s.stats}>
+    {(teacher?[['Events',events.length],['Live now',events.filter(e=>getEventDisplayStatus(e)==='Ongoing').length],['Upcoming',future.length]]:[['Attended',attended],['Late',history.filter(h=>h.status==='late').length],['Upcoming',events.filter(e=>getEventDisplayStatus(e)==='Upcoming').length]]).map(([label,value])=><View key={label} style={s.stat}><Text style={s.number}>{value}</Text><Text style={s.muted}>{label}</Text></View>)}
+    </View>
+    <RowAction title={teacher?'Attendance records':'Attendance history'} detail="View records and corrections" icon="checkmark-done-outline" onPress={()=>router.push('/history')}/>
+   </Section>
+   <Section title="Coming up">
+    {future.length?future.map(event=><Pressable accessibilityRole="button" key={event.id} onPress={()=>router.push(teacher?'/teacher':'/events')} style={s.eventRow}><View style={s.dateBlock}><Text style={s.month}>{event.start_time?new Date(event.start_time).toLocaleDateString(undefined,{month:'short'}).toUpperCase():'—'}</Text><Text style={s.day}>{event.start_time?new Date(event.start_time).getDate():'—'}</Text></View><View style={{flex:1,gap:4}}><Text style={s.heading}>{event.title}</Text><Text style={s.muted}>{event.venue??'Venue to be announced'}</Text><Text style={s.muted}>{event.is_required?'Required':'Optional'}</Text></View><Ionicons name="chevron-forward" size={18} color={COLORS.textSecondary}/></Pressable>):<Text style={s.muted}>No upcoming events right now.</Text>}
+   </Section>
+   <Section title={teacher?'Intelligence':'Campus life'}>
+    {teacher?<RowAction title="Presense AI" detail="Event analysis, integrity review and reports" icon="sparkles-outline" onPress={()=>router.push('/insights')}/>:<><RowAction title="My Event Passport" detail="Your collection and earned stamps" icon="book-outline" onPress={()=>router.push('/passport')}/><RowAction title="Personal insights" detail="AI recommendations and semester recap" icon="sparkles-outline" onPress={()=>router.push('/insights')}/></>}
+   </Section>
+  </ScrollView>
+ </SafeAreaView>;
 }
-
-function SummaryCard({label,value,icon}:{label:string;value:number;icon:keyof typeof Ionicons.glyphMap}){
-  return <View style={styles.summaryCard}><View style={styles.summaryIcon}><Ionicons name={icon} size={17} color={COLORS.primary}/></View><Text style={styles.summaryValue}>{value}</Text><Text style={styles.summaryLabel}>{label}</Text></View>;
-}
-
-type QuickActionProps={title:string;subtitle:string;icon:keyof typeof Ionicons.glyphMap;onPress:()=>void};
-function QuickAction({title,subtitle,icon,onPress}:QuickActionProps){
-  return <Pressable accessibilityRole="button" onPress={onPress} style={({pressed})=>[styles.quickCard,pressed&&styles.pressed]}>
-    <View style={styles.quickIcon}><Ionicons name={icon} size={22} color={COLORS.primary}/></View>
-    <Text style={styles.quickTitle}>{title}</Text>
-    <Text style={styles.quickSubtitle}>{subtitle}</Text>
-  </Pressable>;
-}
-
-const styles=StyleSheet.create({
-  safeArea:{flex:1,backgroundColor:COLORS.navy},container:{flex:1,backgroundColor:COLORS.background},content:{paddingBottom:104},
-  hero:{minHeight:114,backgroundColor:COLORS.navy,paddingHorizontal:20,paddingTop:14,paddingBottom:18,overflow:'hidden'},
-  glowLarge:{position:'absolute',width:170,height:170,borderRadius:85,backgroundColor:'#2148CC',right:-88,bottom:-115},glowSmall:{position:'absolute',width:108,height:108,borderRadius:54,backgroundColor:'#376BFF',right:40,bottom:-79,opacity:.65},
-  heroTop:{flexDirection:'row',alignItems:'center',gap:10},brandRow:{flex:1,minWidth:0,flexDirection:'row',alignItems:'center',gap:11},logoShell:{width:44,height:44,borderRadius:14,backgroundColor:'rgba(255,255,255,.1)',alignItems:'center',justifyContent:'center'},logo:{width:32,height:32},brandCopy:{flex:1,minWidth:0},brandTitle:{color:'#fff',fontSize:17,fontWeight:'800',letterSpacing:-.3},avatar:{width:40,height:40,flexShrink:0,borderRadius:20,backgroundColor:'#EEF3FF',alignItems:'center',justifyContent:'center',borderWidth:2,borderColor:'rgba(255,255,255,.35)'},avatarText:{color:COLORS.primaryStrong,fontWeight:'800'},
-  body:{paddingHorizontal:16,marginTop:-20},
-  summaryRow:{flexDirection:'row',gap:8,marginBottom:10},
-  summaryCard:{flex:1,minHeight:84,backgroundColor:'#fff',borderWidth:1,borderColor:COLORS.border,borderRadius:17,padding:10},
-  summaryIcon:{width:29,height:29,borderRadius:10,backgroundColor:COLORS.primarySoft,alignItems:'center',justifyContent:'center'},
-  summaryValue:{marginTop:6,fontSize:18,fontWeight:'900',color:COLORS.textPrimary},
-  summaryLabel:{marginTop:1,fontSize:8.5,fontWeight:'700',color:COLORS.textSecondary},
-  mainAction:{backgroundColor:COLORS.primary,borderRadius:24,padding:16,flexDirection:'row',alignItems:'center',gap:14,shadowColor:COLORS.primary,shadowOpacity:.24,shadowRadius:20,shadowOffset:{width:0,height:10},elevation:5},mainActionIcon:{width:62,height:62,borderRadius:18,backgroundColor:'#FFFFFF',alignItems:'center',justifyContent:'center'},mainActionText:{flex:1},mainActionTitle:{color:'#fff',fontSize:18,fontWeight:'800'},mainActionSubtitle:{marginTop:4,color:'#EAF0FF',fontSize:11,lineHeight:16},actionArrow:{width:36,height:36,borderRadius:18,backgroundColor:'rgba(255,255,255,.2)',alignItems:'center',justifyContent:'center'},
-  quickGrid:{flexDirection:'row',gap:10,marginTop:12},teacherQuickGrid:{justifyContent:'center'},quickCard:{flex:1,minHeight:132,backgroundColor:'#fff',borderWidth:1,borderColor:COLORS.border,borderRadius:20,padding:14,shadowColor:COLORS.shadow,shadowOpacity:.035,shadowRadius:10,shadowOffset:{width:0,height:5},elevation:1},quickIcon:{width:42,height:42,borderRadius:14,backgroundColor:COLORS.primarySoft,alignItems:'center',justifyContent:'center',marginBottom:15},quickTitle:{fontSize:14,fontWeight:'800',color:COLORS.textPrimary},quickSubtitle:{marginTop:5,fontSize:10,lineHeight:15,color:COLORS.textSecondary},
-  passportBanner:{marginTop:12,padding:14,borderRadius:18,backgroundColor:'#F1F4FF',borderWidth:1,borderColor:COLORS.border,flexDirection:'row',alignItems:'center',gap:12},passportBannerIcon:{width:46,height:46,backgroundColor:'#FFFFFF',borderRadius:14,alignItems:'center',justifyContent:'center'},passportBannerTitle:{fontSize:13,fontWeight:'900',color:COLORS.textPrimary},passportBannerSubtitle:{fontSize:10,color:COLORS.textSecondary,marginTop:3},infoCard:{marginTop:12,backgroundColor:'#fff',borderWidth:1,borderColor:COLORS.border,borderRadius:20,padding:14,flexDirection:'row',alignItems:'center',gap:13},infoArt:{width:72,height:72,borderRadius:18,backgroundColor:COLORS.primarySoft,alignItems:'center',justifyContent:'center'},infoText:{flex:1},infoTitle:{fontSize:13,fontWeight:'800',color:COLORS.textPrimary},infoCopy:{marginTop:5,fontSize:10.5,lineHeight:16,color:COLORS.textSecondary},pressed:{opacity:.82,transform:[{scale:.99}]},
-});
+const s=StyleSheet.create({safe:{flex:1,backgroundColor:COLORS.background},content:{width:'100%',alignSelf:'center',padding:20,paddingBottom:40,gap:24},brand:{flexDirection:'row',alignItems:'center',gap:10},logo:{width:36,height:36,borderRadius:9},brandText:{fontSize:19,fontWeight:'700',color:COLORS.navy},avatar:{width:44,height:44,borderRadius:22,backgroundColor:COLORS.primarySoft,alignItems:'center',justifyContent:'center'},avatarText:{fontSize:18,fontWeight:'700',color:COLORS.primary},date:{fontSize:13,color:COLORS.textSecondary},title:{fontSize:TYPE.title,fontWeight:'700',letterSpacing:-.8,color:COLORS.navy},muted:{fontSize:14,color:COLORS.textSecondary,lineHeight:20},heading:{fontSize:16,fontWeight:'600',color:COLORS.navy},hero:{backgroundColor:COLORS.primary,borderRadius:14,padding:20,gap:12},heroTop:{flexDirection:'row',alignItems:'center',justifyContent:'space-between'},heroStatus:{fontSize:13,color:'#DCE6FF',fontWeight:'600'},heroTitle:{fontSize:24,fontWeight:'700',color:'#fff'},heroDetail:{fontSize:14,color:'#EAF0FF'},heroButton:{flexDirection:'row',alignItems:'center',justifyContent:'center',gap:10,backgroundColor:'#FFF',borderRadius:9,minHeight:48},heroButtonText:{color:COLORS.primary,fontSize:16,fontWeight:'700'},stats:{flexDirection:'row',backgroundColor:COLORS.card,borderWidth:1,borderColor:COLORS.border,borderRadius:12},stat:{flex:1,padding:14,gap:4},number:{fontSize:28,fontWeight:'700',color:COLORS.navy},eventRow:{flexDirection:'row',alignItems:'center',gap:14,paddingVertical:12,borderBottomWidth:StyleSheet.hairlineWidth,borderColor:COLORS.border},dateBlock:{width:52,borderRadius:8,backgroundColor:COLORS.primarySoft,padding:9,alignItems:'center'},month:{fontSize:12,fontWeight:'600',color:COLORS.primary},day:{fontSize:22,fontWeight:'700',color:COLORS.primary},progress:{height:8,backgroundColor:'#7292EA',borderRadius:4,overflow:'hidden'},fill:{height:8,backgroundColor:'#FFFFFF',borderRadius:4}});

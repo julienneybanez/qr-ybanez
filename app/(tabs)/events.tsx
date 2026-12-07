@@ -97,11 +97,11 @@ const styles=StyleSheet.create({
   safeArea:{flex:1,backgroundColor:COLORS.navy},
   container:{flex:1,backgroundColor:COLORS.background,paddingHorizontal:16,paddingTop:14},
   searchBox:{minHeight:46,flexDirection:'row',alignItems:'center',gap:8,paddingHorizontal:12,borderRadius:15,backgroundColor:COLORS.card,borderWidth:1,borderColor:COLORS.border},
-  searchInput:{flex:1,fontSize:12.5,color:COLORS.textPrimary},
+  searchInput:{flex:1,fontSize: 12.5,color:COLORS.textPrimary},
   filters:{flexDirection:'row',gap:7,marginTop:9,marginBottom:11},
   filterChip:{flex:1,minHeight:34,borderRadius:999,backgroundColor:COLORS.card,borderWidth:1,borderColor:COLORS.border,alignItems:'center',justifyContent:'center'},
   filterChipActive:{backgroundColor:COLORS.primarySoft,borderColor:'#9DB0FF'},
-  filterText:{fontSize:9.5,fontWeight:'700',color:COLORS.textSecondary},
+  filterText:{fontSize: 12,fontWeight:'700',color:COLORS.textSecondary},
   filterTextActive:{color:COLORS.primary},
   list:{paddingBottom:104},
 });

@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { useFocusEffect } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -60,7 +60,7 @@ export default function AdminUsersScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
-      <PageHeader title="User Management" />
+      <PageHeader title="User Management" /><Pressable accessibilityRole="button" onPress={()=>router.push('/verification')} style={{padding:16,backgroundColor:COLORS.primarySoft}}><Text style={{color:COLORS.primary,fontSize:16,fontWeight:"600"}}>Verify identities and import roster →</Text></Pressable>
       <View style={styles.container}>
         <View style={styles.searchBox}>
           <Ionicons name="search-outline" size={19} color={COLORS.textSecondary} />
@@ -147,7 +147,7 @@ function UserCard({ item, onEdit }: { item: AdminUser; onEdit: () => void }) {
 function AccessDenied() {
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
-      <PageHeader title="User Management" />
+      <PageHeader title="User Management" /><Pressable accessibilityRole="button" onPress={()=>router.push('/verification')} style={{padding:16,backgroundColor:COLORS.primarySoft}}><Text style={{color:COLORS.primary,fontSize:16,fontWeight:"600"}}>Verify identities and import roster →</Text></Pressable>
       <View style={styles.centerState}>
         <Ionicons name="shield-outline" size={34} color={COLORS.primary} />
         <Text style={styles.emptyTitle}>Admins only</Text>
@@ -184,28 +184,28 @@ const styles = StyleSheet.create({
   filters: { flexDirection: 'row', gap: 7, marginTop: 10, marginBottom: 12 },
   filterChip: { flex: 1, minHeight: 36, alignItems: 'center', justifyContent: 'center', borderRadius: 999, backgroundColor: COLORS.card, borderWidth: 1, borderColor: COLORS.border },
   filterChipActive: { backgroundColor: COLORS.primarySoft, borderColor: '#9DB0FF' },
-  filterText: { fontSize: 10, fontWeight: '700', color: COLORS.textSecondary },
+  filterText: { fontSize: 12, fontWeight: '700', color: COLORS.textSecondary },
   filterTextActive: { color: COLORS.primary },
   list: { paddingBottom: 110 },
-  card: { flexDirection: 'row', gap: 12, backgroundColor: COLORS.card, borderRadius: 18, borderWidth: 1, borderColor: COLORS.border, padding: 13, marginBottom: 10 },
+  card: { flexDirection: 'row', gap: 12, backgroundColor: COLORS.card, borderRadius: 12, borderWidth: 1, borderColor: COLORS.border, padding: 13, marginBottom: 10 },
   avatar: { width: 48, height: 48, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: COLORS.primarySoft },
-  avatarText: { color: COLORS.primary, fontSize: 17, fontWeight: '900' },
+  avatarText: { color: COLORS.primary, fontSize: 17, fontWeight: '700' },
   cardBody: { flex: 1 },
   cardTop: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  name: { flex: 1, color: COLORS.textPrimary, fontSize: 13.5, fontWeight: '800' },
-  email: { marginTop: 4, color: COLORS.textSecondary, fontSize: 10.5 },
+  name: { flex: 1, color: COLORS.textPrimary, fontSize: 13.5, fontWeight: '700' },
+  email: { marginTop: 4, color: COLORS.textSecondary, fontSize: 12 },
   roleBadge: { borderRadius: 999, paddingHorizontal: 8, paddingVertical: 4, backgroundColor: COLORS.primarySoft },
-  roleBadgeText: { color: COLORS.primary, fontSize: 9, fontWeight: '800' },
+  roleBadgeText: { color: COLORS.primary, fontSize: 12, fontWeight: '700' },
   metaRow: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 8 },
-  metaText: { color: COLORS.textSecondary, fontSize: 10.5, fontWeight: '600' },
+  metaText: { color: COLORS.textSecondary, fontSize: 12, fontWeight: '600' },
   editButton:{alignSelf:'flex-start',marginTop:10,minHeight:32,borderRadius:999,paddingHorizontal:10,backgroundColor:COLORS.primarySoft,flexDirection:'row',alignItems:'center',gap:5},
-  editText:{fontSize:10,fontWeight:'800',color:COLORS.primary},
+  editText:{fontSize: 12,fontWeight: '700',color:COLORS.primary},
   pressed:{opacity:.75},
   errorBanner: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: COLORS.dangerSoft, borderWidth: 1, borderColor: '#FFE0E5', borderRadius: 14, padding: 11, marginBottom: 10 },
-  errorBannerText: { flex: 1, color: COLORS.danger, fontSize: 10.5, fontWeight: '600' },
+  errorBannerText: { flex: 1, color: COLORS.danger, fontSize: 12, fontWeight: '600' },
   centerState: { flex: 1, minHeight: 320, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 28, backgroundColor: COLORS.background },
   emptyState: { minHeight: 300, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 28 },
-  emptyIcon: { width: 58, height: 58, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: COLORS.primarySoft, marginBottom: 12 },
-  emptyTitle: { color: COLORS.textPrimary, fontSize: 16, fontWeight: '800', marginTop: 10, textAlign: 'center' },
-  stateText: { color: COLORS.textSecondary, fontSize: 11.5, lineHeight: 18, textAlign: 'center', marginTop: 5 },
+  emptyIcon: { width: 58, height: 58, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: COLORS.primarySoft, marginBottom: 12 },
+  emptyTitle: { color: COLORS.textPrimary, fontSize: 16, fontWeight: '700', marginTop: 10, textAlign: 'center' },
+  stateText: { color: COLORS.textSecondary, fontSize: 12, lineHeight: 18, textAlign: 'center', marginTop: 5 },
 });

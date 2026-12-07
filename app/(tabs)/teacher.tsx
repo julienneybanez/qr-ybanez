@@ -1,3 +1,6 @@
+import { DEFAULT_EVENT_OPTIONS, type EventOptions } from '@/lib/events';
+import { optionsOf } from '@/lib/presense';
+import type { AIDraft } from '@/lib/ai';
 import {
   type DateTimePickerEvent,
 } from '@react-native-community/datetimepicker';
@@ -80,6 +83,7 @@ export default function TeacherScreen() {
     setEditingEvent,
   ] = useState<CloudEvent | null>(null);
 
+  const [options,setOptions]=useState<EventOptions>(DEFAULT_EVENT_OPTIONS);
   const [title, setTitle] = useState('');
   const [eventId, setEventId] = useState('');
   const [venue, setVenue] = useState('');
@@ -176,6 +180,14 @@ export default function TeacherScreen() {
     ])
   );
 
+  const applyDraft=(draft:AIDraft)=>{
+    setEditingEvent(null);setTitle(draft.title);setEventId(draft.eventCode);setVenue(draft.venue);setDescription(draft.description);
+    if(draft.start)setStartDate(new Date(draft.start));
+    if(draft.end)setEndDate(new Date(draft.end));
+    setLateAfterMinutes(draft.lateAfterMinutes);
+    setOptions({...DEFAULT_EVENT_OPTIONS,audience_department:draft.department||null,audience_course:draft.course||null,audience_year:draft.year||null,audience_section:draft.section||null,is_required:draft.required,checkpoint_mode:draft.checkpointMode});
+    setMessageType('success');setMessage('AI draft generated. Review every field, especially dates and eligibility. '+draft.warnings.join(' '));
+  };
   const isAndroid =
     Platform.OS === 'android';
 
@@ -183,6 +195,7 @@ export default function TeacherScreen() {
     const now = new Date();
 
     setEditingEvent(null);
+    setOptions(DEFAULT_EVENT_OPTIONS);
     setTitle('');
     setEventId('');
     setVenue('');
@@ -316,7 +329,7 @@ export default function TeacherScreen() {
             end:
               endDate.toISOString(),
 
-            lateAfterMinutes,
+            lateAfterMinutes, options,
           }
         );
 
@@ -353,7 +366,7 @@ export default function TeacherScreen() {
         end:
           endDate.toISOString(),
 
-        lateAfterMinutes,
+        lateAfterMinutes, options,
       });
 
     setSaving(false);
@@ -402,6 +415,7 @@ export default function TeacherScreen() {
     );
 
     setEditingEvent(event);
+    setOptions(optionsOf(event));
     setEventId(event.event_code);
     setTitle(event.title);
     setVenue(event.venue ?? '');
@@ -531,6 +545,7 @@ export default function TeacherScreen() {
         showsVerticalScrollIndicator={false}
       >
         <TeacherEventForm
+          options={options} onOptionsChange={setOptions} onAIDraft={applyDraft}
           editingEvent={editingEvent}
           title={title}
           eventId={eventId}

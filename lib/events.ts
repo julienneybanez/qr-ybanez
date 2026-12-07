@@ -10,6 +10,17 @@ export type EventDisplayStatus =
   | 'Ended'
   | 'Closed';
 
+export type EventOptions = {
+  audience_department: string | null; audience_course: string | null;
+  audience_year: number | null; audience_section: string | null;
+  is_required: boolean; checkpoint_mode: 'single' | 'in_out' | 'multi';
+  venue_lat: number | null; venue_lng: number | null; venue_radius_m: number | null;
+};
+export const DEFAULT_EVENT_OPTIONS: EventOptions = {
+  audience_department:null,audience_course:null,audience_year:null,audience_section:null,
+  is_required:false,checkpoint_mode:'single',venue_lat:null,venue_lng:null,venue_radius_m:null,
+};
+
 export type Event = {
   eventId: string;
   title: string;
@@ -19,6 +30,7 @@ export type Event = {
   end: string;
   lateAfterMinutes: number;
   stampCollectionId?: string | null;
+  options?: EventOptions;
 };
 
 export type EventUpdate = {
@@ -29,9 +41,10 @@ export type EventUpdate = {
   end: string;
   lateAfterMinutes: number;
   stampCollectionId?: string | null;
+  options?: EventOptions;
 };
 
-export type CloudEvent = {
+export type CloudEvent = Partial<EventOptions> & {
   id: string;
   event_code: string;
   title: string;
@@ -179,6 +192,7 @@ export async function createEvent(
 
         status: 'open',
 
+        ...event.options,
         ...(event.stampCollectionId ? { stamp_collection_id: event.stampCollectionId } : {}),
 
         created_by:
@@ -249,6 +263,7 @@ export async function updateEvent(
 
         late_after_minutes:
           updates.lateAfterMinutes,
+        ...updates.options,
         ...(updates.stampCollectionId !== undefined ? { stamp_collection_id: updates.stampCollectionId } : {}),
       })
       .eq('id', eventId)

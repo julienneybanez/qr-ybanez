@@ -27,12 +27,13 @@ export default function RootLayout() {
 
   return (
     <View style={styles.container} onLayout={handleLayout}>
-      <StatusBar style="light" />
+      <StatusBar style="auto" />
 
       {loading ? (
         <SplashLoader />
       ) : (
         <Stack screenOptions={{ headerShown: false }}>
+          <Stack.Screen name="certificate" />
           <Stack.Protected guard={!session}>
             <Stack.Screen name="login" />
             <Stack.Screen name="register" />
@@ -51,6 +52,6 @@ export default function RootLayout() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#0C1530',
+    backgroundColor: '#F6F8FC',
   },
 });

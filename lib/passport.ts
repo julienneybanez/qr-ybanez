@@ -35,6 +35,7 @@ export type PassportData = {
 type AttendanceRow = {
   id: string;
   scanned_at: string;
+  completed_at: string;
   status: 'present' | 'late' | 'excused';
   events: {
     id: string;
@@ -64,9 +65,10 @@ export async function getMyPassport(): Promise<{ data: PassportData | null; erro
   const [collectionsResult, attendanceResult] = await Promise.all([
     getStampCollections(),
     supabase.from('attendance')
-      .select('id,scanned_at,status,events(id,event_code,title,venue,start_time,stamp_collection_id)')
+      .select('id,scanned_at,completed_at,status,events(id,event_code,title,venue,start_time,stamp_collection_id)')
       .eq('student_id', auth.user.id)
       .in('status', ['present', 'late'])
+      .not('completed_at','is',null)
       .order('scanned_at', { ascending: true }),
   ]);
   if (collectionsResult.error || attendanceResult.error) {
@@ -102,8 +104,8 @@ export async function getMyPassport(): Promise<{ data: PassportData | null; erro
       if (!stamp) continue;
       stamp.eventIds.push(event.id);
       stamp.eventCodes.push(event.event_code);
-      if (!stamp.earnedAt || record.scanned_at < stamp.earnedAt) {
-        stamp.earnedAt = record.scanned_at;
+      if (!stamp.earnedAt || record.completed_at < stamp.earnedAt) {
+        stamp.earnedAt = record.completed_at;
         stamp.eventTitle = event.title;
         stamp.venue = event.venue;
       }
@@ -114,9 +116,9 @@ export async function getMyPassport(): Promise<{ data: PassportData | null; erro
         collectionId: null,
         kind: 'regular',
         title: event.title,
-        year: stampYear(event.start_time ?? record.scanned_at),
+        year: stampYear(event.start_time ?? record.completed_at),
         theme: regularStampTheme(event.id),
-        earnedAt: record.scanned_at,
+        earnedAt: record.completed_at,
         eventTitle: event.title,
         venue: event.venue,
         eventIds: [event.id],

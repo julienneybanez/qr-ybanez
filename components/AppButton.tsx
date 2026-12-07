@@ -45,7 +45,7 @@ const styles = StyleSheet.create({
   wrapper: { width: '100%', marginBottom: 12 },
   button: {
     minHeight: 52,
-    borderRadius: 18,
+    borderRadius: 12,
     paddingHorizontal: 18,
     paddingVertical: 13,
     alignItems: 'center',
@@ -69,5 +69,5 @@ const styles = StyleSheet.create({
   disabled: { opacity: 0.5 },
   icon: { marginRight: 9 },
   label: { fontSize: 15, fontWeight: '700', textAlign: 'center' },
-  primaryLabel: { fontWeight: '800' },
+  primaryLabel: { fontWeight: '700' },
 });

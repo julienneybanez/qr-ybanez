@@ -50,15 +50,15 @@ export default function AdminHome() {
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <ScrollView style={styles.container} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.hero}>
-          <View style={styles.glowLarge} />
-          <View style={styles.glowSmall} />
+
+
           <View style={styles.heroTop}>
             <View style={styles.brandRow}>
               <View style={styles.logoShell}>
                 <Image source={require('../../assets/images/icon.png')} style={styles.logo} resizeMode="contain" />
               </View>
               <View style={styles.brandCopy}>
-                <Text style={styles.brandTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>QR Attendance</Text>
+                <Text style={styles.brandTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>Presense</Text>
               </View>
             </View>
             <View style={styles.adminBadge}>
@@ -115,6 +115,9 @@ export default function AdminHome() {
             ))}
           </View>
 
+          <Text style={styles.sectionTitle}>Action center</Text>
+          <QuickAction title="Identity & roster" subtitle="Verify accounts and manage the school roster" icon="shield-checkmark-outline" onPress={()=>router.push('/verification')}/>
+          <QuickAction title="Presense Intelligence" subtitle="AI analysis, reports and integrity monitoring" icon="sparkles-outline" onPress={()=>router.push('/insights')}/>
           <Text style={styles.sectionTitle}>Management</Text>
           <View style={styles.quickGrid}>
             <QuickAction title="Users" subtitle="Manage registered accounts" icon="people-outline" onPress={() => router.push('/admin-users')} />
@@ -178,42 +181,42 @@ const styles = StyleSheet.create({
   logoShell: { width: 44, height: 44, borderRadius: 14, backgroundColor: 'rgba(255,255,255,.1)', alignItems: 'center', justifyContent: 'center' },
   logo: { width: 32, height: 32 },
   brandCopy: { flex: 1, minWidth: 0 },
-  brandTitle: { color: '#FFFFFF', fontSize: 17, fontWeight: '800', letterSpacing: -0.3 },
+  brandTitle: { color: '#FFFFFF', fontSize: 17, fontWeight: '700', letterSpacing: -0.3 },
   adminBadge: { flexDirection: 'row', flexShrink: 0, alignItems: 'center', gap: 5, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 7, backgroundColor: 'rgba(67,108,255,.38)', borderWidth: 1, borderColor: 'rgba(255,255,255,.16)' },
-  adminBadgeText: { color: '#FFFFFF', fontSize: 9, fontWeight: '900', letterSpacing: 0.7 },
+  adminBadgeText: { color: '#FFFFFF', fontSize: 12, fontWeight: '700', letterSpacing: 0.7 },
   body: { paddingHorizontal: 16, marginTop: 0, paddingTop: 12 },
   sectionTop: { minHeight: 28, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  sectionTitle: { color: COLORS.textPrimary, fontSize: 15, fontWeight: '800', marginBottom: 10 },
+  sectionTitle: { color: COLORS.textPrimary, fontSize: 15, fontWeight: '700', marginBottom: 10 },
   errorCard: { flexDirection: 'row', gap: 10, alignItems: 'center', backgroundColor: COLORS.dangerSoft, borderRadius: 16, padding: 13, marginBottom: 12, borderWidth: 1, borderColor: '#FFE0E5' },
   errorCopy: { flex: 1 },
-  errorTitle: { color: COLORS.danger, fontSize: 12, fontWeight: '800' },
-  errorText: { color: COLORS.textSecondary, fontSize: 10, marginTop: 2 },
+  errorTitle: { color: COLORS.danger, fontSize: 12, fontWeight: '700' },
+  errorText: { color: COLORS.textSecondary, fontSize: 12, marginTop: 2 },
   statsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  statCard: { width: '48%', flexGrow: 1, minHeight: 118, backgroundColor: COLORS.card, borderWidth: 1, borderColor: COLORS.border, borderRadius: 20, padding: 14 },
+  statCard: { width: '48%', flexGrow: 1, minHeight: 118, backgroundColor: COLORS.card, borderWidth: 1, borderColor: COLORS.border, borderRadius: 12, padding: 14 },
   statIcon: { width: 38, height: 38, borderRadius: 12, backgroundColor: COLORS.primarySoft, alignItems: 'center', justifyContent: 'center' },
-  statValue: { marginTop: 12, color: COLORS.textPrimary, fontSize: 24, fontWeight: '900' },
-  statLabel: { marginTop: 2, color: COLORS.textSecondary, fontSize: 10.5, fontWeight: '600' },
-  roleCard: { marginTop: 12, marginBottom: 20, backgroundColor: COLORS.card, borderWidth: 1, borderColor: COLORS.border, borderRadius: 20, padding: 14 },
-  roleCardTitle: { color: COLORS.textPrimary, fontSize: 13, fontWeight: '800', marginBottom: 5 },
+  statValue: { marginTop: 12, color: COLORS.textPrimary, fontSize: 24, fontWeight: '700' },
+  statLabel: { marginTop: 2, color: COLORS.textSecondary, fontSize: 12, fontWeight: '600' },
+  roleCard: { marginTop: 12, marginBottom: 20, backgroundColor: COLORS.card, borderWidth: 1, borderColor: COLORS.border, borderRadius: 12, padding: 14 },
+  roleCardTitle: { color: COLORS.textPrimary, fontSize: 13, fontWeight: '700', marginBottom: 5 },
   roleRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 10 },
   roleIcon: { width: 34, height: 34, borderRadius: 11, backgroundColor: COLORS.primarySoft, alignItems: 'center', justifyContent: 'center', marginRight: 10 },
   roleLabel: { flex: 1, color: COLORS.textPrimary, fontSize: 12, fontWeight: '700' },
-  roleValue: { color: COLORS.primary, fontSize: 15, fontWeight: '900' },
+  roleValue: { color: COLORS.primary, fontSize: 15, fontWeight: '700' },
   divider: { height: 1, backgroundColor: COLORS.border, marginLeft: 44 },
-  activityCard:{backgroundColor:COLORS.card,borderWidth:1,borderColor:COLORS.border,borderRadius:20,paddingHorizontal:13,marginBottom:20},
+  activityCard:{backgroundColor:COLORS.card,borderWidth:1,borderColor:COLORS.border,borderRadius: 12,paddingHorizontal:13,marginBottom:20},
   activityRow:{minHeight:58,flexDirection:'row',alignItems:'center',gap:10,paddingVertical:10},
   activityBorder:{borderBottomWidth:1,borderBottomColor:COLORS.border},
   activityIcon:{width:34,height:34,borderRadius:11,backgroundColor:COLORS.primarySoft,alignItems:'center',justifyContent:'center'},
   activityCopy:{flex:1},
-  activityText:{fontSize:10.5,lineHeight:15,color:COLORS.textPrimary,fontWeight:'700'},
-  activityTime:{marginTop:3,fontSize:8.5,color:COLORS.textSecondary},
+  activityText:{fontSize: 12,lineHeight:15,color:COLORS.textPrimary,fontWeight:'700'},
+  activityTime:{marginTop:3,fontSize: 12,color:COLORS.textSecondary},
   activityEmpty:{minHeight:70,alignItems:'center',justifyContent:'center',flexDirection:'row',gap:8},
-  activityEmptyText:{fontSize:10.5,color:COLORS.textSecondary},
+  activityEmptyText:{fontSize: 12,color:COLORS.textSecondary},
   quickGrid: { gap: 10 },
-  quickCard: { position: 'relative', backgroundColor: COLORS.card, borderWidth: 1, borderColor: COLORS.border, borderRadius: 20, padding: 14, minHeight: 86, justifyContent: 'center', paddingLeft: 66, paddingRight: 44 },
+  quickCard: { position: 'relative', backgroundColor: COLORS.card, borderWidth: 1, borderColor: COLORS.border, borderRadius: 12, padding: 14, minHeight: 86, justifyContent: 'center', paddingLeft: 66, paddingRight: 44 },
   quickIcon: { position: 'absolute', left: 14, width: 40, height: 40, borderRadius: 13, backgroundColor: COLORS.primarySoft, alignItems: 'center', justifyContent: 'center' },
-  quickTitle: { color: COLORS.textPrimary, fontSize: 13, fontWeight: '800' },
-  quickSubtitle: { marginTop: 4, color: COLORS.textSecondary, fontSize: 10.5 },
+  quickTitle: { color: COLORS.textPrimary, fontSize: 13, fontWeight: '700' },
+  quickSubtitle: { marginTop: 4, color: COLORS.textSecondary, fontSize: 12 },
   quickArrow: { position: 'absolute', right: 15 },
   pressed: { opacity: 0.78, transform: [{ scale: 0.99 }] },
 });

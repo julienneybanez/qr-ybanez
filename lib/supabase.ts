@@ -1,5 +1,5 @@
 import 'react-native-url-polyfill/auto';
-import 'expo-sqlite/localStorage/install';
+import { sessionStorage } from './session-storage';
 
 import { createClient } from '@supabase/supabase-js';
 
@@ -14,7 +14,7 @@ export const supabase = createClient(
   supabaseAnonKey,
   {
     auth: {
-      storage: localStorage,
+      storage: sessionStorage,
       autoRefreshToken: true,
       persistSession: true,
       detectSessionInUrl: false,

@@ -11,6 +11,7 @@ export type Profile = {
   full_name: string | null;
   role: Role;
   student_id: string | null;
+  verification_status: 'pending' | 'verified' | 'rejected';
 };
 
 export type ProfileFetchResult = {
@@ -25,7 +26,7 @@ export async function getProfileResult(
     await supabase
       .from('profiles')
       .select(
-        'id, email, full_name, role, student_id'
+        'id, email, full_name, role, student_id, verification_status'
       )
       .eq('id', userId)
       .maybeSingle();

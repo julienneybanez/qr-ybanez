@@ -18,10 +18,10 @@ export default function RegistrationSuccessCard({ email }: Props) {
 }
 
 const styles = StyleSheet.create({
-  successCard: { backgroundColor: COLORS.card, borderWidth: 1, borderColor: COLORS.border, borderRadius: 24, padding: 24, alignItems: 'center' },
-  successIcon: { width: 70, height: 70, borderRadius: 22, backgroundColor: COLORS.successSoft, alignItems: 'center', justifyContent: 'center', marginBottom: 15 },
-  successTitle: { fontSize: 20, fontWeight: '800', color: COLORS.textPrimary },
+  successCard: { backgroundColor: COLORS.card, borderWidth: 1, borderColor: COLORS.border, borderRadius: 12, padding: 24, alignItems: 'center' },
+  successIcon: { width: 70, height: 70, borderRadius: 12, backgroundColor: COLORS.successSoft, alignItems: 'center', justifyContent: 'center', marginBottom: 15 },
+  successTitle: { fontSize: 20, fontWeight: '700', color: COLORS.textPrimary },
   successText: { marginTop: 8, marginBottom: 20, fontSize: 13, lineHeight: 20, color: COLORS.textSecondary, textAlign: 'center' },
   email: { color: COLORS.primary, fontWeight: '700' },
-  successLink: { color: COLORS.primary, fontWeight: '800', backgroundColor: COLORS.primarySoft, paddingHorizontal: 16, paddingVertical: 10, borderRadius: 999, overflow: 'hidden' },
+  successLink: { color: COLORS.primary, fontWeight: '700', backgroundColor: COLORS.primarySoft, paddingHorizontal: 16, paddingVertical: 10, borderRadius: 999, overflow: 'hidden' },
 });

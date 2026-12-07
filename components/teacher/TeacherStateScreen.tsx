@@ -69,7 +69,7 @@ const styles = StyleSheet.create({
   lockIcon: {
     width: 64,
     height: 64,
-    borderRadius: 20,
+    borderRadius: 12,
     backgroundColor: COLORS.primarySoft,
     alignItems: 'center',
     justifyContent: 'center',

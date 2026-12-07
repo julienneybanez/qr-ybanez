@@ -9,6 +9,7 @@ export default function StudentEventCard({event,onReportMissing}:Props){
   const status=getEventDisplayStatus(event);
   const badgeStyle=status==='Ongoing'?styles.ongoingBadge:status==='Upcoming'?styles.upcomingBadge:styles.endedBadge;
   const badgeTextColor=status==='Ongoing'?COLORS.success:status==='Upcoming'?COLORS.primary:COLORS.textSecondary;
+  const mode=event.checkpoint_mode==='multi'?'3 required checkpoints':event.checkpoint_mode==='in_out'?'Time-in and time-out':'Single check-in';
   const relativeStart=formatRelativeStart(event.start_time);
 
   return <View style={styles.card}>
@@ -20,6 +21,7 @@ export default function StudentEventCard({event,onReportMissing}:Props){
           <View style={[styles.statusBadge,badgeStyle]}><Text style={[styles.statusText,{color:badgeTextColor}]}>{status}</Text></View>
         </View>
 
+        <MetaRow icon="checkmark-done-outline" text={mode+(event.is_required?' · Required':' · Optional')}/>
         {event.venue?<MetaRow icon="location-outline" text={event.venue}/>:null}
         {event.start_time?<MetaRow icon="calendar-outline" text={formatSchedule(event.start_time,event.end_time)}/>:null}
         <MetaRow icon="timer-outline" text={'Late after '+(event.late_after_minutes??15)+' minutes'}/>
@@ -60,30 +62,30 @@ function formatRelativeStart(startIso:string|null){
 
 const styles=StyleSheet.create({
   report:{flexDirection:'row',alignItems:'center',gap:5,alignSelf:'flex-start',marginTop:10,paddingVertical:5},
-  reportText:{fontSize:10.5,fontWeight:'800',color:COLORS.primary},
-  card:{backgroundColor:COLORS.card,borderRadius:20,borderWidth:1,borderColor:COLORS.border,padding:14,marginBottom:11,shadowColor:COLORS.shadow,shadowOpacity:.03,shadowRadius:10,elevation:1},
+  reportText:{fontSize: 12,fontWeight: '700',color:COLORS.primary},
+  card:{backgroundColor:COLORS.card,borderRadius: 12,borderWidth:1,borderColor:COLORS.border,padding:14,marginBottom:11,shadowColor:COLORS.shadow,shadowOpacity:.03,shadowRadius:10,elevation:1},
   row:{flexDirection:'row',gap:11},
   eventIcon:{width:42,height:42,borderRadius:14,backgroundColor:COLORS.primarySoft,alignItems:'center',justifyContent:'center'},
   body:{flex:1,minWidth:0},
   cardTop:{flexDirection:'row',alignItems:'flex-start',marginBottom:2},
   cardHeading:{flex:1,minWidth:0},
-  eventTitle:{fontSize:15,fontWeight:'800',color:COLORS.textPrimary},
-  eventCode:{marginTop:3,fontSize:10.5,fontWeight:'700',color:COLORS.primary},
+  eventTitle:{fontSize: 15,fontWeight: '700',color:COLORS.textPrimary},
+  eventCode:{marginTop:3,fontSize: 12,fontWeight:'700',color:COLORS.primary},
   statusBadge:{borderRadius:999,paddingHorizontal:9,paddingVertical:5,marginLeft:8},
   ongoingBadge:{backgroundColor:COLORS.successSoft},
   upcomingBadge:{backgroundColor:COLORS.primarySoft},
   endedBadge:{backgroundColor:COLORS.surface},
-  statusText:{fontSize:9.5,fontWeight:'800'},
+  statusText:{fontSize: 12,fontWeight: '700'},
   metaRow:{flexDirection:'row',alignItems:'flex-start',gap:6,marginTop:8},
-  metaText:{flex:1,fontSize:11,lineHeight:16,color:COLORS.textSecondary},
-  description:{marginTop:10,fontSize:12,lineHeight:18,color:COLORS.textPrimary},
+  metaText:{flex:1,fontSize: 12,lineHeight:16,color:COLORS.textSecondary},
+  description:{marginTop:10,fontSize: 12,lineHeight:18,color:COLORS.textPrimary},
   noticeBox:{marginTop:12,backgroundColor:COLORS.successSoft,borderRadius:12,paddingHorizontal:10,paddingVertical:9,flexDirection:'row',alignItems:'flex-start',gap:7},
   upcomingNotice:{marginTop:12,backgroundColor:COLORS.warningSoft,borderRadius:12,paddingHorizontal:10,paddingVertical:9,flexDirection:'row',alignItems:'flex-start',gap:7},
   endedNotice:{marginTop:12,backgroundColor:COLORS.surface,borderRadius:12,paddingHorizontal:10,paddingVertical:9,flexDirection:'row',alignItems:'center',gap:7},
   noticeCopy:{flex:1},
-  noticeTitle:{color:COLORS.success,fontSize:10.5,fontWeight:'800'},
-  noticeText:{marginTop:2,color:'#537460',fontSize:10,lineHeight:15,fontWeight:'600'},
-  upcomingTitle:{color:COLORS.warning,fontSize:10.5,fontWeight:'800'},
-  upcomingNoticeText:{marginTop:2,color:COLORS.warning,fontSize:10,lineHeight:15,fontWeight:'600'},
-  endedText:{color:COLORS.textSecondary,fontSize:10.5,fontWeight:'600'},
+  noticeTitle:{color:COLORS.success,fontSize: 12,fontWeight: '700'},
+  noticeText:{marginTop:2,color:'#537460',fontSize: 12,lineHeight:15,fontWeight:'600'},
+  upcomingTitle:{color:COLORS.warning,fontSize: 12,fontWeight: '700'},
+  upcomingNoticeText:{marginTop:2,color:COLORS.warning,fontSize: 12,lineHeight:15,fontWeight:'600'},
+  endedText:{color:COLORS.textSecondary,fontSize: 12,fontWeight:'600'},
 });

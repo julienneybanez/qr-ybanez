@@ -1,57 +1,62 @@
-# SETUP COMMANDS — QR Attendance App
+# Presense
 
-> **Target:** First-year students | **Expo SDK:** 54 | **Expo Go:** 54.0.8
+**Be present. Be recognized.**
+AI-assisted campus attendance and digital participation passport, built for SmartScan Hackathon 2026.
 
----
+Presense is an Expo / React Native application with a Supabase PostgreSQL backend. Students scan time-bound event QR codes; verified staff manage events, attendance, and exceptions; administrators manage eligibility and access.
 
-## PREREQUISITES
+## Run locally
 
-| Tool | Download | Verify |
-|---|---|---|
-| Node.js (LTS) | https://nodejs.org/en | `node --version` |
-| VS Code | https://code.visualstudio.com | (open it) |
-| Expo Go 54.0.8 | Play Store → "Expo Go" | (version in app settings) |
+1. Install Node.js LTS and run `npm ci`.
+2. Copy `.env.example` to `.env.local` and configure the **staging** Supabase URL and public anon key.
+3. Prepare the staging database and optional AI service as described in [HACKATHON.md](HACKATHON.md).
+4. Run `npm start`. Use a compatible Expo development build for native camera, secure storage, location and haptics; use `npm run web` for browser testing.
 
----
+Never put a service-role key or Gemini API key in an Expo environment variable.
 
-## STEP 1 — Create the App
+## What Presense does
 
-```powershell
-cd D:\QR-ATT
-npx create-expo-app@latest qr-att
+- Roster-matched school accounts, staff approvals, role-specific home screens.
+- Event creation and audience selection; rotating checkpoint-bound QR codes; optional venue checks.
+- Single, entry/exit, or entry/midpoint/exit attendance with live completion counts.
+- Staff-assisted check-ins and correction review with traceable reasons.
+- Digital participation passport and verifiable completion certificates.
+- AI event drafting, de-identified attendance summaries, integrity explanations, correction assistance, and student recaps.
+- Blue-and-white branding, clearer status feedback, accessible event controls and scan feedback.
 
-# When prompted, select "SDK 54"
-# Wait for npm install (~2 min)
+## Architecture
+
+```mermaid
+flowchart TD
+    A[Expo app] --> B[Supabase Auth]
+    A --> C[Database RPCs]
+    B --> C
+    C --> D[PostgreSQL + RLS]
+    A --> E[Presense AI Edge Function]
+    E --> C
+    E --> F[Gemini]
 ```
 
----
+QR issuance and check-in validation are deterministic server-side functions. The AI service receives limited task-specific context, never controls attendance validity, and runs on demand. A failed AI call does not prevent scanning.
 
-## STEP 2 — Install Matching Versions
-
-The default install may need these fixed versions that match Expo Go 54.0.8:
-
-```powershell
-npm install expo@~54.0.35 react@19.1.0 react-native@0.81.5 expo-router@~6.0.24 @expo/vector-icons@^15.0.3 expo-linking@~8.0.12 expo-constants@~18.0.13 expo-font@~14.0.12 expo-status-bar@~3.0.9 expo-splash-screen@~31.0.13 react-native-screens@~4.16.0 react-native-safe-area-context@~5.6.0 react-native-gesture-handler@~2.28.0 react-native-reanimated@~4.1.1 react-dom@19.1.0 react-native-web@~0.21.0 @types/react@~19.1.0 typescript@~5.9.2 --legacy-peer-deps
-```
-
----
-
-## STEP 3 — Start
-
-```powershell
-npx expo start
-```
-
-Scan QR code with Expo Go. Or press `W` for web.
-
----
-
-## TROUBLESHOOTING
-
-| Problem | Solution |
+| Location | Purpose |
 |---|---|
-| npm install fails | Use `npm install --legacy-peer-deps` |
-| App crashes in Expo Go | Make sure all versions match STEP 2 exactly |
-| QR won't scan | Phone + computer on same WiFi |
-| White screen | Wait 10s, or shake → Reload |
-| TypeScript errors | Run `npx tsc --noEmit` |
+| `app/` | Expo Router screens |
+| `components/` | Shared UI and feature-specific components |
+| `lib/` | Typed client service modules |
+| `supabase/schema.sql` | Original baseline schema |
+| `supabase/presense-migration.sql` | Presense database upgrade |
+| `supabase/functions/presense-ai/` | Server-only Gemini integration |
+| `tests/database.mjs` | Reproducible local database regression tests |
+
+## Verify
+
+```sh
+npm run typecheck
+npm run test:db
+npx expo export --platform web
+```
+
+The database tests run against an isolated in-memory PostgreSQL-compatible PGlite instance with synthetic users. They do not contact production. A native-device rehearsal and real hosted Supabase/AI smoke test remain required before release.
+
+See [the deployment and hackathon guide](HACKATHON.md) for migration precautions, test scenarios, and the eight-minute demonstration.

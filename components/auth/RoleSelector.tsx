@@ -41,7 +41,7 @@ function RoleCard({ label, icon, selected, onPress, disabled }: RoleCardProps) {
 
 const styles = StyleSheet.create({
   roleRow: { flexDirection: 'row', gap: 10 },
-  roleCard: { flex: 1, minHeight: 96, borderRadius: 18, borderWidth: 1, borderColor: COLORS.border, backgroundColor: '#F9FAFD', alignItems: 'center', justifyContent: 'center', position: 'relative' },
+  roleCard: { flex: 1, minHeight: 96, borderRadius: 12, borderWidth: 1, borderColor: COLORS.border, backgroundColor: '#F9FAFD', alignItems: 'center', justifyContent: 'center', position: 'relative' },
   roleCardSelected: { borderColor: '#8DA5FF', backgroundColor: COLORS.primarySoft },
   roleIcon: { width: 42, height: 42, borderRadius: 13, backgroundColor: COLORS.surface, alignItems: 'center', justifyContent: 'center', marginBottom: 8 },
   roleIconSelected: { backgroundColor: COLORS.card },
